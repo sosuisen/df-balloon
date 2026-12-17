@@ -229,8 +229,8 @@ impl Balloon {
             self.tail_width,
             match self.tail_shape {
                 TailShape::Triangle => Bend::Straight,
-                TailShape::CurlyA => Bend::Clockwise,
-                TailShape::CurlyB => Bend::Counterclockwise,
+                TailShape::CurlyA => Bend::Counterclockwise,
+                TailShape::CurlyB => Bend::Clockwise,
             },
         )
     }

@@ -13,7 +13,7 @@ In the menu of the app, its name is "フキダシ". The labels are in Japanese.
 | --- | --- | --- | --- | --- |
 | 本体の形 | `body_shape` | `Ellipse`, `RoundedRectangle` | `Ellipse` | The shape of the body. |
 | 角の丸み | `corner_radius` | 0 to 10000 | 16 | The radius of the corners of a rounded rectangle, in pixels of the sheet. It is never more than half the short side of the body. An ellipse does not use it. |
-| しっぽの形 | `tail_shape` | `Triangle`, `CurlyA`, `CurlyB` | `Triangle` | The shape of the tail. A curly tail leaves the body in the direction of the tail and bends to one side on its way. `CurlyA` bends clockwise, and `CurlyB` bends counterclockwise. Its tip is 30° away from the direction of the tail. |
+| しっぽの形 | `tail_shape` | `Triangle`, `CurlyA`, `CurlyB` | `Triangle` | The shape of the tail. A curly tail leaves the body in the direction of the tail and bends to one side on its way. `CurlyA` bends counterclockwise, and `CurlyB` bends clockwise. Its tip is 30° away from the direction of the tail. |
 | しっぽの向き | `tail_angle` | 0 to 360 | 40 | The direction of the tail from the center of the body, in degrees. 0 is to the right, and 90 is down. |
 | しっぽの長さ | `tail_length` | 1 to 10000 | 30 | The straight distance from the outline of the body to the tip, in pixels of the sheet. |
 | しっぽの根元の幅 | `tail_width` | 1 to 10000 | 24 | The width of the base of the tail along the outline of the body, in pixels of the sheet. |
