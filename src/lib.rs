@@ -33,7 +33,7 @@ pub struct Balloon {
     corner_radius: f64,
     #[field(label = "しっぽの形", default = TailShape::Triangle)]
     tail_shape: TailShape,
-    #[field(label = "しっぽの向き", min = 0.0, max = 360.0, default = 0.0)]
+    #[field(label = "しっぽの向き", min = 0.0, max = 360.0, default = 30.0)]
     tail_angle: f64,
     #[field(label = "しっぽの長さ", min = 1.0, max = 10000.0, default = 30.0)]
     tail_length: f64,
