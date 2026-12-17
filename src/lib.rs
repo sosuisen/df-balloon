@@ -1,225 +1,310 @@
-//! A sample drawing function: a star.
-//!
-//! Change this file into your own drawing function. Write all your code in `src/`.
-//! The rules are in docs/rules.md.
+//! A drawing function that draws a speech balloon of comics.
 
-use std::f64::consts::TAU;
+mod body;
+mod geometry;
+mod line;
+mod noise;
+mod random;
+mod shape;
+mod tail;
+
 use std::fmt::Write;
 
 use drawing_function_sdk::{Arguments, Choice, Color, Draw, Frame, Invalid, Seed, export};
 
-// The fields of this struct are the fields that the app shows, in this order.
-// `name` and `description` are what a user of the app reads.
-// Raise `plugin_version` when you change the fields or the picture of a
-// plugin that people already use.
+use body::{Body, Kind};
+use geometry::{Point, Rect, Ring};
+use line::{Line, Width};
+use noise::Noise;
+use random::Random;
+use shape::{Shape, Wobble};
+use tail::{Bend, Tail};
+
 #[derive(Arguments)]
 #[drawing_function(
-    name = "Star",
-    description = "Draws a star. Choose the number of its points.",
+    name = "フキダシ",
+    description = "漫画のフキダシを描きます。本体の形としっぽを選べます。",
     plugin_version = 1
 )]
-pub struct Star {
-    #[field(label = "Points", min = 3, max = 20, default = 5)]
-    points: i32,
-    #[field(label = "Depth", min = 0.1, max = 0.9, default = 0.5)]
-    depth: f64,
-    #[field(label = "Outline", default = Outline::None)]
-    outline: Outline,
-    #[field(label = "Color", default = "ffcc00")]
-    fill: Color,
-    #[field(label = "Wobble", min = 0.0, max = 1.0, default = 0.0)]
+pub struct Balloon {
+    #[field(label = "本体の形", default = BodyShape::Ellipse)]
+    body_shape: BodyShape,
+    #[field(label = "角の丸み", min = 0.0, max = 10000.0, default = 16.0)]
+    corner_radius: f64,
+    #[field(label = "しっぽの形", default = TailShape::Triangle)]
+    tail_shape: TailShape,
+    #[field(label = "しっぽの向き", min = 0.0, max = 360.0, default = 0.0)]
+    tail_angle: f64,
+    #[field(label = "しっぽの長さ", min = 1.0, max = 10000.0, default = 30.0)]
+    tail_length: f64,
+    #[field(label = "しっぽの根元の幅", min = 1.0, max = 10000.0, default = 24.0)]
+    tail_width: f64,
+    #[field(label = "しっぽの大きさ", default = TailSizing::Fixed)]
+    tail_sizing: TailSizing,
+    #[field(label = "枠線の種類", default = BorderStyle::Solid)]
+    border_style: BorderStyle,
+    #[field(label = "枠線の太さ", min = 0.5, max = 10000.0, default = 2.0)]
+    border_width: f64,
+    #[field(label = "太さのゆらぎ", min = 0.0, max = 1.0, default = 0.0)]
+    width_wobble: f64,
+    #[field(label = "枠線の色", default = "000000")]
+    border_color: Color,
+    #[field(label = "塗り", default = FillStyle::Solid)]
+    fill_style: FillStyle,
+    #[field(label = "塗りの色", default = "ffffff")]
+    fill_color: Color,
+    #[field(label = "輪郭のゆらぎ", min = 0.0, max = 1.0, default = 0.0)]
     wobble: f64,
-    #[field(label = "Seed", default = 1)]
+    #[field(label = "シード")]
     seed: Seed,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Choice)]
-enum Outline {
-    #[label("None")]
-    None,
-    #[label("Thin")]
-    Thin,
-    #[label("Thick")]
-    Thick,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Choice)]
+enum BodyShape {
+    #[label("楕円")]
+    Ellipse,
+    #[label("角丸四角")]
+    RoundedRectangle,
 }
 
-// The width and the height of the picture when the app gives no frame.
-const SIZE: f64 = 100.;
-// How far a point is from the center, as a part of the width or the height.
-const REACH: f64 = 0.46;
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Choice)]
+enum TailShape {
+    #[label("三角")]
+    Triangle,
+    #[label("丸めA")]
+    CurlyA,
+    #[label("丸めB")]
+    CurlyB,
+}
 
-impl Draw for Star {
-    // The app calls `draw` when the figure has no frame yet. Choose the size
-    // of the picture yourself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Choice)]
+enum TailSizing {
+    #[label("固定")]
+    Fixed,
+    #[label("伸縮")]
+    Scaled,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Choice)]
+enum BorderStyle {
+    #[label("なし")]
+    None,
+    #[label("通常")]
+    Solid,
+    #[label("破線")]
+    Dashed,
+    #[label("点線")]
+    Dotted,
+    #[label("二重線")]
+    Double,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Choice)]
+enum FillStyle {
+    #[label("なし")]
+    None,
+    #[label("あり")]
+    Solid,
+}
+
+const BODY_WITHOUT_FRAME: Rect = Rect {
+    left: 0.,
+    top: 0.,
+    right: 160.,
+    bottom: 100.,
+};
+const NATURAL_ROUNDS: i32 = 24;
+const LONGEST_TAIL_PART: f64 = 0.5;
+const WIDEST_TAIL_PART: f64 = 0.4;
+const WIDEST_BORDER_PART: f64 = 0.4;
+const WIDEST_MARGIN: f64 = 2.;
+const MARGIN_PART: f64 = 0.02;
+const NOTHING_TO_DRAW: &str =
+    "枠線の種類と塗りの両方を「なし」にはできません。どちらかを選んでください。";
+
+impl Draw for Balloon {
     fn draw(&self) -> Result<String, Invalid> {
         self.check()?;
-        Ok(self.svg(SIZE, SIZE))
+        Ok(self.svg(self.natural_frame()))
     }
 
-    // The app calls `draw_in_frame` when the figure has a frame. You may
-    // leave it out: the app then stretches the picture of `draw` to the frame.
-    //
-    // This star fills the frame, and its outline keeps its width. The SVG has
-    // the size of the frame, so 1 in the SVG is one pixel of the sheet.
-    // A frame is from 1 to 16384 wide and high. No frame may be a reason to
-    // return an error.
     fn draw_in_frame(&self, frame: Frame) -> Result<String, Invalid> {
         self.check()?;
-        Ok(self.svg(frame.width(), frame.height()))
+        Ok(self.svg(Rect {
+            left: 0.,
+            top: 0.,
+            right: frame.width(),
+            bottom: frame.height(),
+        }))
     }
 }
 
-impl Star {
-    // Return a validation error only for a rule that the fields cannot say,
-    // such as a rule between two fields.
+impl Balloon {
     fn check(&self) -> Result<(), Invalid> {
-        if self.wobble > 0. && self.points > 12 {
-            return Err(Invalid::field(
-                Self::FIELD.wobble,
-                "A star with more than 12 points cannot wobble.",
-            ));
+        if self.border_style == BorderStyle::None && self.fill_style == FillStyle::None {
+            return Err(Invalid::field(Self::FIELD.border_style, NOTHING_TO_DRAW)
+                .and(Invalid::field(Self::FIELD.fill_style, NOTHING_TO_DRAW)));
         }
         Ok(())
     }
 
-    fn svg(&self, width: f64, height: f64) -> String {
-        // Make every random number from the seed. The same arguments must
-        // always give the same picture.
+    fn svg(&self, frame: Rect) -> String {
         let mut random = Random::new(self.seed.0);
-        let corners = self.points * 2;
-        let mut path = String::new();
-        for corner in 0..corners {
-            let reach = if corner % 2 == 0 { 1. } else { 1. - self.depth };
-            let wobble = 1. - self.wobble * 0.4 * random.next();
-            let angle = TAU * f64::from(corner) / f64::from(corners);
-            let x = width * (0.5 + REACH * reach * wobble * angle.sin());
-            let y = height * (0.5 - REACH * reach * wobble * angle.cos());
-            let command = if corner == 0 { 'M' } else { 'L' };
-            // Writing to a String never fails.
-            let _ = write!(path, "{command}{x:.2} {y:.2}");
-        }
-        let stroke = match self.outline {
-            Outline::None => String::new(),
-            Outline::Thin => r##" stroke="#000000" stroke-width="1""##.to_owned(),
-            Outline::Thick => r##" stroke="#000000" stroke-width="3""##.to_owned(),
+        let noise = Noise::new([2., 3., 4., 5., 6.], &mut random);
+        let widest = self.widest_border(frame.short_side());
+        let area = frame.inset(self.margin(frame.short_side()));
+        let tail = self.tail_in(frame, area);
+        let wobble = Wobble {
+            noise: &noise,
+            amount: self.wobble,
         };
-        let fill = self.fill.hex();
-
-        // The root element needs `width`, `height` and `viewBox`.
+        let gap = (self.border_style == BorderStyle::Double).then_some(widest * 2.);
+        let shape = Shape::new(area, self.body_kind(), &tail, &wobble, gap);
+        let fill = self.fill(&shape.outer);
+        let border = self.border(&shape, widest, &mut random);
+        let (width, height) = (frame.width(), frame.height());
         format!(
-            r##"<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><path d="{path}Z" fill="#{fill}" stroke-linejoin="round"{stroke}/></svg>"##
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">{fill}{border}</svg>"#
         )
     }
-}
 
-/// Numbers from 0 to 1 that depend only on the seed.
-struct Random(u32);
-
-impl Random {
-    fn new(seed: u32) -> Self {
-        Self(seed)
+    /// Returns the frame of the picture without a frame from the app. The body is 160 by 100,
+    /// and the frame grows for the tail.
+    fn natural_frame(&self) -> Rect {
+        let body = Body {
+            rect: BODY_WITHOUT_FRAME,
+            kind: self.body_kind(),
+        };
+        let center = BODY_WITHOUT_FRAME.center();
+        let around = |tail: &Tail| Rect::around(tail.attach(&body.plain(), center).points());
+        let mut tail = self.entered_tail();
+        for _ in 0..NATURAL_ROUNDS {
+            let longest = around(&tail).extent(tail.direction) * LONGEST_TAIL_PART;
+            tail.length = self.tail_length.min(longest);
+        }
+        tail.width = tail
+            .width
+            .min(around(&tail).short_side() * WIDEST_TAIL_PART);
+        let area = around(&tail);
+        let mut margin = 0.;
+        for _ in 0..NATURAL_ROUNDS {
+            margin = self.margin(area.short_side() + 2. * margin);
+        }
+        Rect {
+            left: 0.,
+            top: 0.,
+            right: area.width() + 2. * margin,
+            bottom: area.height() + 2. * margin,
+        }
     }
 
-    fn next(&mut self) -> f64 {
-        self.0 = self.0.wrapping_add(0x9e37_79b9);
-        let mut mixed = self.0;
-        mixed ^= mixed >> 16;
-        mixed = mixed.wrapping_mul(0x85eb_ca6b);
-        mixed ^= mixed >> 13;
-        mixed = mixed.wrapping_mul(0xc2b2_ae35);
-        mixed ^= mixed >> 16;
-        f64::from(mixed) / f64::from(u32::MAX)
+    /// Returns the tail for the frame. It is never longer than a half of the area in its
+    /// direction.
+    fn tail_in(&self, frame: Rect, area: Rect) -> Tail {
+        let mut tail = self.entered_tail();
+        if self.tail_sizing == TailSizing::Scaled {
+            let natural = self.natural_frame();
+            let scale = |vector: Point| {
+                Point::new(
+                    vector.x * frame.width() / natural.width(),
+                    vector.y * frame.height() / natural.height(),
+                )
+            };
+            let along = scale(tail.direction * tail.length);
+            tail.direction = along.unit();
+            tail.length = along.length();
+            tail.width = scale(tail.direction.turned() * tail.width).length();
+        }
+        tail.length = tail
+            .length
+            .min(area.extent(tail.direction) * LONGEST_TAIL_PART);
+        tail.width = tail.width.min(area.short_side() * WIDEST_TAIL_PART);
+        tail
+    }
+
+    fn entered_tail(&self) -> Tail {
+        Tail::new(
+            Point::at_angle(self.tail_angle.to_radians(), 1.),
+            self.tail_length,
+            self.tail_width,
+            match self.tail_shape {
+                TailShape::Triangle => Bend::Straight,
+                TailShape::CurlyA => Bend::Clockwise,
+                TailShape::CurlyB => Bend::Counterclockwise,
+            },
+        )
+    }
+
+    fn body_kind(&self) -> Kind {
+        match self.body_shape {
+            BodyShape::Ellipse => Kind::Ellipse,
+            BodyShape::RoundedRectangle => Kind::RoundedRectangle {
+                radius: self.corner_radius,
+            },
+        }
+    }
+
+    fn widest_border(&self, short_side: f64) -> f64 {
+        self.border_width.min(short_side * WIDEST_BORDER_PART)
+    }
+
+    fn margin(&self, short_side: f64) -> f64 {
+        let margin = (short_side * MARGIN_PART).min(WIDEST_MARGIN);
+        match self.border_style {
+            BorderStyle::None => margin,
+            _ => margin + self.widest_border(short_side) / 2.,
+        }
+    }
+
+    fn fill(&self, outline: &Ring) -> String {
+        match self.fill_style {
+            FillStyle::None => String::new(),
+            FillStyle::Solid => filled(&polygon(outline), self.fill_color),
+        }
+    }
+
+    fn border(&self, shape: &Shape, widest: f64, random: &mut Random) -> String {
+        let mut width = || Width::new(widest, self.width_wobble, random);
+        let outer = Line::new(&shape.outer, width());
+        let paths = match self.border_style {
+            BorderStyle::None => vec![],
+            BorderStyle::Solid => vec![outer.solid()],
+            BorderStyle::Dashed => vec![outer.dashes()],
+            BorderStyle::Dotted => vec![outer.dots()],
+            BorderStyle::Double => {
+                let mut paths = vec![outer.solid()];
+                paths.extend(
+                    shape
+                        .inner
+                        .as_ref()
+                        .map(|inner| Line::new(inner, width()).solid()),
+                );
+                paths
+            }
+        };
+        paths
+            .iter()
+            .map(|path| filled(path, self.border_color))
+            .collect()
     }
 }
 
-// Call `export!` once, with the struct of your drawing function.
-export!(Star);
+fn polygon(ring: &Ring) -> String {
+    let mut path = String::new();
+    for (index, point) in ring.points().iter().enumerate() {
+        let command = if index == 0 { 'M' } else { 'L' };
+        let _ = write!(path, "{command}{:.2} {:.2}", point.x, point.y);
+    }
+    path.push('Z');
+    path
+}
+
+fn filled(path: &str, color: Color) -> String {
+    let color = color.hex();
+    format!(r##"<path d="{path}" fill="#{color}"/>"##)
+}
+
+export!(Balloon);
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn star() -> Star {
-        Star {
-            points: 5,
-            depth: 0.5,
-            outline: Outline::None,
-            fill: Color::parse("ffcc00").unwrap(),
-            wobble: 0.,
-            seed: Seed(1),
-        }
-    }
-
-    #[test]
-    fn a_star_has_two_corners_for_each_point() {
-        let svg = star().draw().ok().unwrap();
-
-        assert_eq!(svg.matches('L').count(), 9);
-        assert!(svg.contains(r##"fill="#ffcc00""##));
-    }
-
-    #[test]
-    fn the_same_arguments_give_the_same_picture() {
-        let wobbly = || Star {
-            wobble: 1.,
-            seed: Seed(42),
-            ..star()
-        };
-
-        assert_eq!(wobbly().draw().ok(), wobbly().draw().ok());
-        assert_ne!(wobbly().draw().ok(), star().draw().ok());
-    }
-
-    #[test]
-    fn a_star_with_many_points_cannot_wobble() {
-        let star = Star {
-            points: 13,
-            wobble: 0.5,
-            ..star()
-        };
-
-        assert!(star.draw().is_err());
-    }
-
-    #[test]
-    fn a_star_in_a_frame_has_the_size_of_the_frame() {
-        let frame = Frame::new(300.5, 40.).unwrap();
-
-        let svg = star().draw_in_frame(frame).ok().unwrap();
-
-        assert!(svg.contains(r#"width="300.5" height="40" viewBox="0 0 300.5 40""#));
-    }
-
-    #[test]
-    fn the_outline_keeps_its_width_in_a_wide_frame() {
-        let star = Star {
-            outline: Outline::Thick,
-            ..star()
-        };
-        let frame = Frame::new(2000., 100.).unwrap();
-
-        let svg = star.draw_in_frame(frame).ok().unwrap();
-
-        assert!(svg.contains(r#"stroke-width="3""#));
-    }
-
-    #[test]
-    fn the_smallest_and_the_largest_frames_draw_a_star() {
-        for (width, height) in [(1., 1.), (16384., 1.), (1., 16384.), (16384., 16384.)] {
-            let frame = Frame::new(width, height).unwrap();
-
-            assert!(star().draw_in_frame(frame).is_ok());
-        }
-    }
-
-    #[test]
-    fn the_same_frame_gives_the_same_picture() {
-        let frame = Frame::new(300., 200.).unwrap();
-
-        assert_eq!(
-            star().draw_in_frame(frame).ok(),
-            star().draw_in_frame(frame).ok()
-        );
-        assert_ne!(star().draw_in_frame(frame).ok(), star().draw().ok());
-    }
-}
+mod tests;
