@@ -827,6 +827,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "color-picker"
+version = "0.0.0"
+source = "git+https://github.com/sosuisen/sss-zine?rev=5d1502c135595ee254302f0a34d25afdbe853f04#5d1502c135595ee254302f0a34d25afdbe853f04"
+dependencies = [
+ "freya",
+]
+
+[[package]]
 name = "color_quant"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1192,7 +1200,7 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 [[package]]
 name = "drawing-function-api"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1#ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1"
+source = "git+https://github.com/sosuisen/sss-zine?rev=5d1502c135595ee254302f0a34d25afdbe853f04#5d1502c135595ee254302f0a34d25afdbe853f04"
 dependencies = [
  "quick-xml 0.42.0",
 ]
@@ -1200,7 +1208,7 @@ dependencies = [
 [[package]]
 name = "drawing-function-build"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1#ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1"
+source = "git+https://github.com/sosuisen/sss-zine?rev=5d1502c135595ee254302f0a34d25afdbe853f04#5d1502c135595ee254302f0a34d25afdbe853f04"
 dependencies = [
  "drawing-function-api",
  "drawing-function-host",
@@ -1211,7 +1219,7 @@ dependencies = [
 [[package]]
 name = "drawing-function-host"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1#ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1"
+source = "git+https://github.com/sosuisen/sss-zine?rev=5d1502c135595ee254302f0a34d25afdbe853f04#5d1502c135595ee254302f0a34d25afdbe853f04"
 dependencies = [
  "drawing-function-api",
  "serde",
@@ -1223,8 +1231,9 @@ dependencies = [
 [[package]]
 name = "drawing-function-preview"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1#ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1"
+source = "git+https://github.com/sosuisen/sss-zine?rev=5d1502c135595ee254302f0a34d25afdbe853f04#5d1502c135595ee254302f0a34d25afdbe853f04"
 dependencies = [
+ "color-picker",
  "drawing-function-api",
  "drawing-function-sdk",
  "freya",
@@ -1234,7 +1243,7 @@ dependencies = [
 [[package]]
 name = "drawing-function-sdk"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1#ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1"
+source = "git+https://github.com/sosuisen/sss-zine?rev=5d1502c135595ee254302f0a34d25afdbe853f04#5d1502c135595ee254302f0a34d25afdbe853f04"
 dependencies = [
  "drawing-function-api",
  "drawing-function-sdk-macros",
@@ -1244,7 +1253,7 @@ dependencies = [
 [[package]]
 name = "drawing-function-sdk-macros"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1#ddee6028a28c7d34bf419f5d47aa60b0d0bd5cd1"
+source = "git+https://github.com/sosuisen/sss-zine?rev=5d1502c135595ee254302f0a34d25afdbe853f04#5d1502c135595ee254302f0a34d25afdbe853f04"
 dependencies = [
  "drawing-function-api",
  "proc-macro2",
