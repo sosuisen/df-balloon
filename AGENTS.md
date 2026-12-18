@@ -137,8 +137,8 @@ cargo wasm
 - When you write `draw_in_frame`, test it too: a wide and a tall frame, a frame with fractions, the smallest and the largest frame, and that the same frame gives the same SVG. Make a frame in a test with `Frame::new(width, height)`. It returns `None` outside 1 to 16384.
 - `cargo wasm` builds the plugin file and runs it in the same way as the app. It must pass before you say that the work is done. The first run takes a few minutes.
 - `cargo wasm` also draws the default values in four frame sizes: 1×1, 16384×1, 1×16384 and 16384×16384. It fails when one of them fails.
-- `cargo preview` opens a window. You cannot look at it, so ask the developer to run it and to tell you what the picture looks like. Ask them to try the smallest and the largest values. Ask them to press "Stretch to the window" and to drag the handles of the frame to a wide, a tall, a small and a large frame.
-- The preview passes no frame with "Keep the ratio", so it shows the picture of `draw`. With "Stretch to the window", it passes the size of the frame, which the developer changes with its handles, so it shows the picture of `draw_in_frame`.
+- `cargo preview` opens a window. You cannot look at it, so ask the developer to run it and to tell you what the picture looks like. Ask them to try the smallest and the largest values. Ask them to press "Free size" and to drag the handles of the frame to a wide, a tall, a small and a large frame.
+- The preview passes no frame with "Keep the ratio", so it shows the picture of `draw`. With "Free size", it passes the size of the frame, which the developer changes with its handles, so it shows the picture of `draw_in_frame`.
 - `cargo wasm` changes one field at a time, and it tries the four frame sizes only with the defaults. Think about values that only fail together, and about values that fail only in a small or a large frame. Test them yourself.
 
 ## Write the README
