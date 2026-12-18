@@ -39,15 +39,15 @@ preview = ["dep:drawing-function-preview"]
 wasm = ["dep:drawing-function-build"]
 
 [dependencies]
-drawing-function-sdk = { git = "https://github.com/sosuisen/sss-zine", rev = "5d1502c135595ee254302f0a34d25afdbe853f04" }
+drawing-function-sdk = { git = "https://github.com/sosuisen/sss-zine", rev = "4d0abb094f8f06a0b9952198ba62ba5f5c912fe4" }
 
 # You may add your own dependencies under this line. They become a part of
 # the plugin file, so they must build for wasm32-unknown-unknown.
 
 # The plugin file does not hold these two. Keep the three `rev` values the same.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-drawing-function-preview = { git = "https://github.com/sosuisen/sss-zine", rev = "5d1502c135595ee254302f0a34d25afdbe853f04", optional = true }
-drawing-function-build = { git = "https://github.com/sosuisen/sss-zine", rev = "5d1502c135595ee254302f0a34d25afdbe853f04", optional = true }
+drawing-function-preview = { git = "https://github.com/sosuisen/sss-zine", rev = "4d0abb094f8f06a0b9952198ba62ba5f5c912fe4", optional = true }
+drawing-function-build = { git = "https://github.com/sosuisen/sss-zine", rev = "4d0abb094f8f06a0b9952198ba62ba5f5c912fe4", optional = true }
 
 # The plugin file is a release build.
 [profile.release]
