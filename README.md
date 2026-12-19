@@ -5,8 +5,6 @@
 A **drawing function** for [sss-zine](https://github.com/sosuisen/sss-zine).
 It draws one speech balloon of comics. The body is an ellipse or a rounded rectangle. The tail is a triangle or a curved shape. You choose the border and the fill. The outline and the width of the border can wobble, for a hand-drawn look.
 
-In the menu of the app, its name is "フキダシ".
-
 ## Fields
 
 | Label | Field | Range | Default | Meaning |
