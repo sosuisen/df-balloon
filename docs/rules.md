@@ -46,21 +46,21 @@ You write the definition with attributes on a struct.
 #[derive(Arguments)]
 #[drawing_function(name = "Star", description = "Draws a star.", plugin_version = 1)]
 pub struct Star {
-    #[field(label = "Points", min = 3, max = 20, default = 5)]
+    #[field(label(en = "Points", ja = "頂点の数"), min = 3, max = 20, default = 5)]
     points: i32,
-    #[field(label = "Outline", default = Outline::None)]
+    #[field(label(en = "Outline", ja = "線"), default = Outline::None)]
     outline: Outline,
-    #[field(label = "Color", default = "ffcc00")]
+    #[field(label(en = "Color", ja = "色"), default = "ffcc00")]
     fill: Color,
-    #[field(label = "Seed")]
+    #[field(label(en = "Seed", ja = "シード"))]
     seed: Seed,
 }
 
 #[derive(Choice)]
 enum Outline {
-    #[label("None")]
+    #[label(en = "None", ja = "なし")]
     None,
-    #[label("Thin")]
+    #[label(en = "Thin", ja = "細い")]
     Thin,
 }
 ```
@@ -70,11 +70,13 @@ enum Outline {
 - `plugin_version` is a whole number, 1 or more. See "The plugin version".
 - The struct must be `pub`. Call `export!(Star);` once, at the root of `src/lib.rs`. Do not name the struct `DrawingFunction`: the SDK uses this name.
 - The fields of the struct are the fields of the drawing function, in the same order. The app shows them from top to bottom in this order.
-- `label` is what the user reads beside the entry. It must not be empty.
+- `label` is what the user reads beside the entry. Write it in English with `en` and in Japanese with `ja`. Neither text may be empty.
+  - The app shows the text in its own language. When that text is missing, it shows the English one.
+  - You may write only one of the two. `label = "..."` and `#[label("...")]` without a language are English.
 - The name of a field is the name of the Rust field. The app keeps the values of a saved figure by these names. `#[field(name = "...")]` gives another name.
 - The value of a choice is the name of the variant. The app keeps the choice of a saved figure by this name. `#[value("...")]` gives another value.
 - So do not change the name of a field or of a variant of a plugin that people already use. Change the label instead.
-- Write the texts in the language of your users.
+- `name` and `description` have one text only. Write them in the language of most of your users.
 
 ### The types of a field
 
@@ -82,7 +84,7 @@ enum Outline {
 | --- | --- | --- | --- |
 | `i32` | a whole number | `min`, `max`, `default` | From `min` to `max`. |
 | `f64` | a number | `min`, `max`, `default` | From `min` to `max`. Never infinite, never NaN. |
-| an enum with `#[derive(Choice)]` | one of a list | `default`, a variant of the enum | One of the variants. Each variant has `#[label("...")]`. |
+| an enum with `#[derive(Choice)]` | one of a list | `default`, a variant of the enum | One of the variants. Each variant has `#[label(en = "...", ja = "...")]`. |
 | `Color` | a color | `default`, 6 hex digits | Red, green and blue, two digits each, without `#`. `ff0000` is red. Capital and small letters mean the same. |
 | `Seed` | a whole number and a button for a random one | `default`, may be left out | Any `u32`. Without a default, the app puts a random value. |
 
@@ -118,8 +120,9 @@ impl Draw for Star {
 - **The same values and the same frame size must always give the same SVG.** The app saves the values, not the picture, and it may draw the figure again later. Without a frame, the same values must always give the same SVG.
 - Make every random number from the `Seed` field. Do not use the clock. A plugin cannot read files, the network or the time.
 - Return a validation error only for a rule that the definition cannot say. The usual case is a rule between two fields. The app already keeps each value inside its own `min` and `max`.
-  - `Invalid::field(Self::FIELD.points, "message")` is an error of one field. The app shows it beside that entry.
-  - `Invalid::general("message")` is an error of no field.
+  - `Invalid::field(Self::FIELD.points, message)` is an error of one field. The app shows it beside that entry.
+  - `Invalid::general(message)` is an error of no field.
+  - Make the message with `Message::new().en("...").ja("...")`. The app shows the text in its own language. A plain text, such as `"..."` or a `String`, is English.
   - `.and(...)` joins two errors.
 - **The default values must draw.** The app adds a new figure with the defaults. `cargo wasm` fails when the defaults give a validation error.
 - Do not panic. A panic is a failed call in the app.
@@ -200,6 +203,7 @@ The app refuses a plugin or a picture that goes over one of these.
 | The number of variants of one choice | 256 |
 | The number of validation errors of one call | 64 |
 | The length of a name, a label, a value, a message, and of `name` and `description` | 1KiB |
+| The number of languages of one label or one message | 16 |
 
 The frame size has a range too. The app keeps it, so you do not check it.
 

@@ -10,7 +10,7 @@ mod tail;
 
 use std::fmt::Write;
 
-use drawing_function_sdk::{Arguments, Choice, Color, Draw, Frame, Invalid, Seed, export};
+use drawing_function_sdk::{Arguments, Choice, Color, Draw, Frame, Invalid, Message, Seed, export};
 
 use body::{Body, Kind};
 use geometry::{Point, Rect, Ring};
@@ -27,83 +27,118 @@ use tail::{Bend, Tail};
     plugin_version = 1
 )]
 pub struct Balloon {
-    #[field(label = "本体の形", default = BodyShape::Ellipse)]
+    #[field(label(en = "Body shape", ja = "本体の形"), default = BodyShape::Ellipse)]
     body_shape: BodyShape,
-    #[field(label = "角の丸み", min = 0.0, max = 10000.0, default = 16.0)]
+    #[field(
+        label(en = "Corner radius", ja = "角の丸み"),
+        min = 0.0,
+        max = 10000.0,
+        default = 16.0
+    )]
     corner_radius: f64,
-    #[field(label = "しっぽの形", default = TailShape::Triangle)]
+    #[field(label(en = "Tail shape", ja = "しっぽの形"), default = TailShape::Triangle)]
     tail_shape: TailShape,
-    #[field(label = "しっぽの向き", min = 0.0, max = 360.0, default = 40.0)]
+    #[field(
+        label(en = "Tail direction", ja = "しっぽの向き"),
+        min = 0.0,
+        max = 360.0,
+        default = 40.0
+    )]
     tail_angle: f64,
-    #[field(label = "しっぽの長さ", min = 1.0, max = 10000.0, default = 30.0)]
+    #[field(
+        label(en = "Tail length", ja = "しっぽの長さ"),
+        min = 1.0,
+        max = 10000.0,
+        default = 30.0
+    )]
     tail_length: f64,
-    #[field(label = "しっぽの根元の幅", min = 1.0, max = 10000.0, default = 24.0)]
+    #[field(
+        label(en = "Tail base width", ja = "しっぽの根元の幅"),
+        min = 1.0,
+        max = 10000.0,
+        default = 24.0
+    )]
     tail_width: f64,
-    #[field(label = "しっぽの大きさ", default = TailSizing::Fixed)]
+    #[field(label(en = "Tail size", ja = "しっぽの大きさ"), default = TailSizing::Fixed)]
     tail_sizing: TailSizing,
-    #[field(label = "枠線の種類", default = BorderStyle::Solid)]
+    #[field(label(en = "Border style", ja = "枠線の種類"), default = BorderStyle::Solid)]
     border_style: BorderStyle,
-    #[field(label = "枠線の太さ", min = 0.5, max = 10000.0, default = 2.0)]
+    #[field(
+        label(en = "Border width", ja = "枠線の太さ"),
+        min = 0.5,
+        max = 10000.0,
+        default = 2.0
+    )]
     border_width: f64,
-    #[field(label = "太さのゆらぎ", min = 0.0, max = 1.0, default = 0.0)]
+    #[field(
+        label(en = "Width wobble", ja = "太さのゆらぎ"),
+        min = 0.0,
+        max = 1.0,
+        default = 0.0
+    )]
     width_wobble: f64,
-    #[field(label = "枠線の色", default = "000000")]
+    #[field(label(en = "Border color", ja = "枠線の色"), default = "000000")]
     border_color: Color,
-    #[field(label = "塗り", default = FillStyle::Solid)]
+    #[field(label(en = "Fill", ja = "塗り"), default = FillStyle::Solid)]
     fill_style: FillStyle,
-    #[field(label = "塗りの色", default = "ffffff")]
+    #[field(label(en = "Fill color", ja = "塗りの色"), default = "ffffff")]
     fill_color: Color,
-    #[field(label = "輪郭のゆらぎ", min = 0.0, max = 1.0, default = 0.0)]
+    #[field(
+        label(en = "Outline wobble", ja = "輪郭のゆらぎ"),
+        min = 0.0,
+        max = 1.0,
+        default = 0.0
+    )]
     wobble: f64,
-    #[field(label = "シード")]
+    #[field(label(en = "Seed", ja = "シード"))]
     seed: Seed,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Choice)]
 enum BodyShape {
-    #[label("楕円")]
+    #[label(en = "Ellipse", ja = "楕円")]
     Ellipse,
-    #[label("角丸四角")]
+    #[label(en = "Rounded rectangle", ja = "角丸四角")]
     RoundedRectangle,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Choice)]
 enum TailShape {
-    #[label("三角")]
+    #[label(en = "Triangle", ja = "三角")]
     Triangle,
-    #[label("丸めA")]
+    #[label(en = "Curly A", ja = "丸めA")]
     CurlyA,
-    #[label("丸めB")]
+    #[label(en = "Curly B", ja = "丸めB")]
     CurlyB,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Choice)]
 enum TailSizing {
-    #[label("固定")]
+    #[label(en = "Fixed", ja = "固定")]
     Fixed,
-    #[label("伸縮")]
+    #[label(en = "Scaled", ja = "伸縮")]
     Scaled,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Choice)]
 enum BorderStyle {
-    #[label("なし")]
+    #[label(en = "None", ja = "なし")]
     None,
-    #[label("通常")]
+    #[label(en = "Solid", ja = "通常")]
     Solid,
-    #[label("破線")]
+    #[label(en = "Dashed", ja = "破線")]
     Dashed,
-    #[label("点線")]
+    #[label(en = "Dotted", ja = "点線")]
     Dotted,
-    #[label("二重線")]
+    #[label(en = "Double", ja = "二重線")]
     Double,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Choice)]
 enum FillStyle {
-    #[label("なし")]
+    #[label(en = "None", ja = "なし")]
     None,
-    #[label("あり")]
+    #[label(en = "Filled", ja = "あり")]
     Solid,
 }
 
@@ -119,8 +154,11 @@ const WIDEST_TAIL_PART: f64 = 0.4;
 const WIDEST_BORDER_PART: f64 = 0.4;
 const WIDEST_MARGIN: f64 = 2.;
 const MARGIN_PART: f64 = 0.02;
-const NOTHING_TO_DRAW: &str =
-    "枠線の種類と塗りの両方を「なし」にはできません。どちらかを選んでください。";
+fn nothing_to_draw() -> Message {
+    Message::new()
+        .en("The border style and the fill cannot both be None. Choose one of them.")
+        .ja("枠線の種類と塗りの両方を「なし」にはできません。どちらかを選んでください。")
+}
 
 impl Draw for Balloon {
     fn draw(&self) -> Result<String, Invalid> {
@@ -142,8 +180,8 @@ impl Draw for Balloon {
 impl Balloon {
     fn check(&self) -> Result<(), Invalid> {
         if self.border_style == BorderStyle::None && self.fill_style == FillStyle::None {
-            return Err(Invalid::field(Self::FIELD.border_style, NOTHING_TO_DRAW)
-                .and(Invalid::field(Self::FIELD.fill_style, NOTHING_TO_DRAW)));
+            return Err(Invalid::field(Self::FIELD.border_style, nothing_to_draw())
+                .and(Invalid::field(Self::FIELD.fill_style, nothing_to_draw())));
         }
         Ok(())
     }
