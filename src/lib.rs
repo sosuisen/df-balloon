@@ -22,8 +22,11 @@ use tail::{Bend, Tail};
 
 #[derive(Arguments)]
 #[drawing_function(
-    name = "フキダシ",
-    description = "漫画のフキダシを描きます。本体の形としっぽを選べます。",
+    name(en = "Speech balloon", ja = "フキダシ"),
+    description(
+        en = "Draws a speech balloon of comics. Choose the shape of the body and the tail.",
+        ja = "漫画のフキダシを描きます。本体の形としっぽを選べます。"
+    ),
     plugin_version = 1
 )]
 pub struct Balloon {
