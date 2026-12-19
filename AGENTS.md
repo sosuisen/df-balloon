@@ -32,7 +32,7 @@ git push -u origin main
    - **Which values should the user of the app be able to change?** For each value, ask for its meaning, its type, its smallest and largest value, and its default.
    - **Is there anything random in the figure?** If yes, it needs a seed field.
    - **Are there values that do not work together?** These become validation errors.
-   - **What are the name and the description that the user of the app reads, and in which language?**
+   - **What are the name and the description that the user of the app reads, in English and in Japanese?**
    - **What are the labels and the error messages in English and in Japanese?** The app shows them in its own language. Offer a translation when the developer gives only one language.
    - **What is the name of the plugin file?** It is the package name in `Cargo.toml`. Ask also for the authors and the license of `[package]`.
    - **How should the figure change with the size of its frame?** Ask about a wide, a tall, a small and a large frame. The app stretches the picture to the frame and does not keep its ratio. With `draw_in_frame`, the function can draw for the frame. For example, a circle stays round, or a line keeps its width.
@@ -153,7 +153,6 @@ Write these parts, in this order.
 1. **The title.** The name of the drawing function. In `README.ja.md`, use the Japanese name.
 2. **A link to the other file.** `[日本語](README.ja.md)` in `README.md`, and `[English](README.md)` in `README.ja.md`.
 3. **What it draws.** Say that it is a drawing function for [sss-zine](https://github.com/sosuisen/sss-zine). Then tell in one or two sentences what the figure is.
-   When the name is not in English, `README.md` also tells the name in the menu of the app.
 4. **Fields.** A table with one row for each field, in the order of the arguments struct.
 
    | Column | What to write |
