@@ -22,6 +22,7 @@ use tail::{Bend, Tail};
 
 #[derive(Arguments)]
 #[drawing_function(
+    namespace = "sosuisen",
     name(en = "Speech balloon", ja = "フキダシ"),
     description(
         en = "Draws a speech balloon of comics. Choose the shape of the body and the tail.",
