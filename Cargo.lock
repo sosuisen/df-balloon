@@ -829,7 +829,11 @@ dependencies = [
 [[package]]
 name = "color-picker"
 version = "0.0.0"
+<<<<<<< HEAD
 source = "git+https://github.com/sosuisen/sss-zine?rev=eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d#eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d"
+=======
+source = "git+https://github.com/sosuisen/sss-zine?rev=33da53bf7e9bef3c28d24353d297222b6599ad3d#33da53bf7e9bef3c28d24353d297222b6599ad3d"
+>>>>>>> template/main
 dependencies = [
  "freya",
  "freya-core",
@@ -1202,7 +1206,11 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 [[package]]
 name = "drawing-function-api"
 version = "0.0.0"
+<<<<<<< HEAD
 source = "git+https://github.com/sosuisen/sss-zine?rev=eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d#eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d"
+=======
+source = "git+https://github.com/sosuisen/sss-zine?rev=33da53bf7e9bef3c28d24353d297222b6599ad3d#33da53bf7e9bef3c28d24353d297222b6599ad3d"
+>>>>>>> template/main
 dependencies = [
  "quick-xml 0.42.0",
 ]
@@ -1210,7 +1218,11 @@ dependencies = [
 [[package]]
 name = "drawing-function-build"
 version = "0.0.0"
+<<<<<<< HEAD
 source = "git+https://github.com/sosuisen/sss-zine?rev=eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d#eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d"
+=======
+source = "git+https://github.com/sosuisen/sss-zine?rev=33da53bf7e9bef3c28d24353d297222b6599ad3d#33da53bf7e9bef3c28d24353d297222b6599ad3d"
+>>>>>>> template/main
 dependencies = [
  "drawing-function-api",
  "drawing-function-host",
@@ -1221,7 +1233,11 @@ dependencies = [
 [[package]]
 name = "drawing-function-host"
 version = "0.0.0"
+<<<<<<< HEAD
 source = "git+https://github.com/sosuisen/sss-zine?rev=eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d#eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d"
+=======
+source = "git+https://github.com/sosuisen/sss-zine?rev=33da53bf7e9bef3c28d24353d297222b6599ad3d#33da53bf7e9bef3c28d24353d297222b6599ad3d"
+>>>>>>> template/main
 dependencies = [
  "drawing-function-api",
  "serde",
@@ -1233,7 +1249,11 @@ dependencies = [
 [[package]]
 name = "drawing-function-preview"
 version = "0.0.0"
+<<<<<<< HEAD
 source = "git+https://github.com/sosuisen/sss-zine?rev=eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d#eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d"
+=======
+source = "git+https://github.com/sosuisen/sss-zine?rev=33da53bf7e9bef3c28d24353d297222b6599ad3d#33da53bf7e9bef3c28d24353d297222b6599ad3d"
+>>>>>>> template/main
 dependencies = [
  "color-picker",
  "drawing-function-api",
@@ -1246,7 +1266,11 @@ dependencies = [
 [[package]]
 name = "drawing-function-sdk"
 version = "0.0.0"
+<<<<<<< HEAD
 source = "git+https://github.com/sosuisen/sss-zine?rev=eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d#eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d"
+=======
+source = "git+https://github.com/sosuisen/sss-zine?rev=33da53bf7e9bef3c28d24353d297222b6599ad3d#33da53bf7e9bef3c28d24353d297222b6599ad3d"
+>>>>>>> template/main
 dependencies = [
  "drawing-function-api",
  "drawing-function-sdk-macros",
@@ -1256,7 +1280,11 @@ dependencies = [
 [[package]]
 name = "drawing-function-sdk-macros"
 version = "0.0.0"
+<<<<<<< HEAD
 source = "git+https://github.com/sosuisen/sss-zine?rev=eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d#eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d"
+=======
+source = "git+https://github.com/sosuisen/sss-zine?rev=33da53bf7e9bef3c28d24353d297222b6599ad3d#33da53bf7e9bef3c28d24353d297222b6599ad3d"
+>>>>>>> template/main
 dependencies = [
  "drawing-function-api",
  "proc-macro2",
@@ -2711,7 +2739,11 @@ dependencies = [
 [[package]]
 name = "number-slider"
 version = "0.0.0"
+<<<<<<< HEAD
 source = "git+https://github.com/sosuisen/sss-zine?rev=eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d#eff59a7cce1e87ef5ecb9e80d76b883d1ebb035d"
+=======
+source = "git+https://github.com/sosuisen/sss-zine?rev=33da53bf7e9bef3c28d24353d297222b6599ad3d#33da53bf7e9bef3c28d24353d297222b6599ad3d"
+>>>>>>> template/main
 dependencies = [
  "color-picker",
  "freya",
